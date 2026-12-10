@@ -1,0 +1,18 @@
+{
+  "name": "Dawam (দাওয়াম) — Study & Ibadah Companion",
+  "short_name": "Dawam",
+  "description": "Consistent in Ibadah, Focused in Study. Salah-centric productivity & spiritual consistency SaaS.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090D0C",
+  "theme_color": "#0D5C4B",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/dawam-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
