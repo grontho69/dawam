@@ -296,6 +296,6 @@ export async function getActiveAdminSession(): Promise<string | null> {
 
 export async function signOutOwnerAdmin(): Promise<void> {
   if (isSupabaseConfigured && adminSupabase) {
-    await adminSupabase.auth.signOut().catch(() => {});
+    await adminSupabase.auth.signOut({ scope: 'local' }).catch(() => {});
   }
 }

@@ -241,6 +241,10 @@ export interface DawamState {
   dailyGoalMinutes: number;
   excusedMode: boolean;
   ramadanMode: boolean;
+  notificationsEnabled: boolean;
+  notifySalah: boolean;
+  notifyDhikr: boolean;
+  notifyStudy: boolean;
   isPro: boolean;
 
   // Tasks, Academic Planner & Study Materials
@@ -327,6 +331,10 @@ export interface DawamState {
         | 'dailyGoalMinutes'
         | 'ramadanMode'
         | 'excusedMode'
+        | 'notificationsEnabled'
+        | 'notifySalah'
+        | 'notifyDhikr'
+        | 'notifyStudy'
       >
     >
   ) => void;
@@ -439,6 +447,10 @@ export const useDawamStore = create<DawamState>()(
       wrapUpMinutes: 15,
       dailyGoalMinutes: 180,
       ramadanMode: false,
+      notificationsEnabled: false,
+      notifySalah: true,
+      notifyDhikr: true,
+      notifyStudy: true,
       isPro: false,
 
       ...createFreshUserScopedState(initialToday),

@@ -8,7 +8,7 @@ const config: CapacitorConfig = {
     androidScheme: 'https',
   },
   android: {
-    backgroundColor: '#0B0E0D',
+    backgroundColor: '#0B6B53',
   },
 };
 

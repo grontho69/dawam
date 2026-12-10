@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Download, X } from 'lucide-react';
 import { getRankForXp, getSceneryImagePath } from '../services/gamification';
 
@@ -170,9 +171,12 @@ export const MilestoneCertificateModal: React.FC<Props> = ({
     }, 'image/png');
   };
 
-  return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 animate-modal-in">
-      <div className="app-card rounded-3xl w-full max-w-md max-h-[94vh] overflow-y-auto p-4 space-y-3">
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] bg-black/65 backdrop-blur-[2px] flex items-center justify-center p-3"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="app-card rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto p-4 space-y-3 shadow-2xl animate-modal-in">
         <div className="flex items-center justify-between">
           <h2 className="font-bn text-base font-bold text-[var(--text-primary)]">মাইলস্টোন সার্টিফিকেট</h2>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] cursor-pointer">
@@ -183,7 +187,7 @@ export const MilestoneCertificateModal: React.FC<Props> = ({
           ref={canvasRef}
           width={W}
           height={H}
-          className="max-h-[68vh] w-auto max-w-full mx-auto rounded-2xl border border-[var(--border-card)]"
+          className="max-h-[64vh] w-auto max-w-full mx-auto rounded-2xl border border-[var(--border-card)]"
           style={{ aspectRatio: `${W} / ${H}` }}
         />
         <button
@@ -194,6 +198,7 @@ export const MilestoneCertificateModal: React.FC<Props> = ({
           <Download className="w-4 h-4" /> PNG ডাউনলোড করুন
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

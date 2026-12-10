@@ -10,7 +10,7 @@ import { getLocalDateString, useDawamStore } from '../store/useDawamStore';
 
 interface Props {
   onShowToast: (msg: string) => void;
-  onRequireLogin: () => void;
+  onRequireLogin?: () => void;
 }
 
 function formatStudy(mins: number): string {
@@ -22,7 +22,7 @@ function formatStudy(mins: number): string {
   return m === 0 ? `${bn(h)} ঘণ্টা` : `${bn(h)} ঘ. ${bn(m)} মি.`;
 }
 
-export const LeaderboardView: React.FC<Props> = ({ onShowToast, onRequireLogin }) => {
+export const LeaderboardView: React.FC<Props> = ({ onShowToast }) => {
   const {
     profile,
     prayerStatuses,
@@ -84,11 +84,15 @@ export const LeaderboardView: React.FC<Props> = ({ onShowToast, onRequireLogin }
   }, [entries, profile, myPrayers, myMinutes, barakahXp, leaderboardVisible]);
 
   const handleToggle = async () => {
+    const next = toggleLeaderboardVisibility();
     if (!profile.isAuthenticated) {
-      onRequireLogin();
+      onShowToast(
+        next
+          ? 'প্রাইভেসি অন হয়েছে (ক্লাউডে সেভ করতে লগইন করুন)।'
+          : 'প্রাইভেসি অফ হয়েছে (ক্লাউডে সেভ করতে লগইন করুন)।'
+      );
       return;
     }
-    const next = toggleLeaderboardVisibility();
     const st = useDawamStore.getState();
     await syncRewardsToCloud(profile.id, {
       barakahXp: st.barakahXp,

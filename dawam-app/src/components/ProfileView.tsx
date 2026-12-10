@@ -257,7 +257,7 @@ export const ProfileView: React.FC<Props> = ({
           <div className="app-card rounded-2xl p-5 space-y-3.5">
             <h2 className="font-bn text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
               <LogIn className="w-4 h-4 text-[var(--brand-emerald)]" />
-              <span>অ্যাকাউন্ট ও ডিভাইস নিরাপত্তা</span>
+              <span>অ্যাকাউন্ট</span>
             </h2>
 
             {profile.isAuthenticated ? (
@@ -267,12 +267,6 @@ export const ProfileView: React.FC<Props> = ({
                     <Check className="w-3.5 h-3.5 text-[var(--brand-emerald)]" />
                     <span>{profile.email}</span>
                   </p>
-                  {profile.activeDeviceLabel && (
-                    <p className="font-bn text-[11px] text-[var(--text-muted)] flex items-center gap-1">
-                      <Smartphone className="w-3 h-3 text-[var(--brand-emerald)]" />
-                      <span>লগইন করা ডিভাইস: {profile.activeDeviceLabel}</span>
-                    </p>
-                  )}
                 </div>
                 <button
                   onClick={onLogout}

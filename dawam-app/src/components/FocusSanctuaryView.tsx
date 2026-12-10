@@ -2,6 +2,10 @@ import React from 'react';
 import { Lock, Pause, Play, RotateCcw, ShieldAlert, ShieldCheck, Sparkles } from 'lucide-react';
 import { ComputedPrayerSchedule, formatCountdownHMS } from '../services/prayerEngine';
 import { checkProFeature, isProPlan } from '../services/entitlements';
+import {
+  cancelFocusFinishNotification,
+  scheduleFocusFinishNotification,
+} from '../services/notificationService';
 import { useDawamStore } from '../store/useDawamStore';
 
 interface Props {
@@ -32,7 +36,29 @@ export const FocusSanctuaryView: React.FC<Props> = ({
     resetTimer,
     toggleStrictMode,
     wrapUpMinutes,
+    notificationsEnabled,
+    notifyStudy,
   } = useDawamStore();
+
+  const activeTaskTitle = tasks.find((t) => t.id === focus.selectedTaskId)?.title;
+
+  const handleToggleRun = () => {
+    if (focus.isRunning) {
+      pauseTimer();
+      void cancelFocusFinishNotification();
+    } else {
+      const rem = focus.remainingSeconds > 0 ? focus.remainingSeconds : focus.presetSeconds;
+      startTimer();
+      if (notificationsEnabled && notifyStudy) {
+        void scheduleFocusFinishNotification(rem, activeTaskTitle);
+      }
+    }
+  };
+
+  const handleReset = () => {
+    resetTimer();
+    void cancelFocusFinishNotification();
+  };
 
   const handleToggleStrict = () => {
     const gate = checkProFeature(profile.planTier, 'strict_focus_mode');
@@ -174,7 +200,7 @@ export const FocusSanctuaryView: React.FC<Props> = ({
           {/* Controls */}
           <div className="flex items-center gap-3 mt-6">
             <button
-              onClick={focus.isRunning ? pauseTimer : startTimer}
+              onClick={handleToggleRun}
               className="inline-flex items-center gap-2 px-7 py-3 rounded-2xl text-sm font-bn font-bold bg-[var(--brand-emerald)] text-white shadow-sm hover:opacity-95 active:scale-95 transition cursor-pointer"
             >
               {focus.isRunning ? (
@@ -191,7 +217,7 @@ export const FocusSanctuaryView: React.FC<Props> = ({
             </button>
 
             <button
-              onClick={resetTimer}
+              onClick={handleReset}
               title="Reset"
               className="p-3 rounded-2xl app-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
             >

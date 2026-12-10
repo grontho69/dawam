@@ -40,6 +40,10 @@ import {
   ScholarRank,
   XP_REWARDS,
 } from './services/gamification';
+import {
+  fireWebNotificationIfAllowed,
+  scheduleDawamNotifications,
+} from './services/notificationService';
 import { computeLivePrayerSchedule, SalahBlockId } from './services/prayerEngine';
 import { isSupabaseConfigured, supabase } from './services/supabaseClient';
 import { NavTab, useDawamStore } from './store/useDawamStore';
@@ -147,6 +151,11 @@ function StudentApp() {
     method,
     madhab,
     hijriOffset,
+    wrapUpMinutes,
+    notificationsEnabled,
+    notifySalah,
+    notifyDhikr,
+    notifyStudy,
     profile,
     announcement,
     focus,
@@ -326,7 +335,7 @@ function StudentApp() {
     sessionStorage.removeItem('dawam_guest_mode_active');
     setGuestBypass(false);
     setShowAuthScreen(true);
-    showToast('লগআউট সম্পন্ন হয়েছে — এখন অন্য ডিভাইস থেকে লগইন করতে পারবেন।');
+    showToast('সফলভাবে লগআউট হয়েছে।');
   }, [signOutUser, showToast]);
 
   // Refresh server profile & entitlements on window focus + while any payment is pending!
@@ -409,7 +418,7 @@ function StudentApp() {
           await supabase!.auth.signOut({ scope: 'local' }).catch(() => {});
           signOutUser();
           setShowAuthScreen(true);
-          showToast(claim.error ?? 'এই অ্যাকাউন্ট অন্য ডিভাইসে লগইন করা আছে।');
+          showToast(claim.error ?? 'এই অ্যাকাউন্ট অন্য নেটওয়ার্কে লগইন করা আছে।');
           return;
         }
       } else {
@@ -466,6 +475,33 @@ function StudentApp() {
     };
   }, [hydrateGlobalCloud, applyAuthenticatedSession, signOutUser, showToast]);
 
+  // Auto-sync native Android/iOS Local Notifications whenever prayer or notification prefs change
+  useEffect(() => {
+    void scheduleDawamNotifications({
+      enabled: notificationsEnabled,
+      notifySalah,
+      notifyDhikr,
+      notifyStudy,
+      lat,
+      lng,
+      method,
+      madhab,
+      hijriOffset,
+      wrapUpMinutes,
+    });
+  }, [
+    notificationsEnabled,
+    notifySalah,
+    notifyDhikr,
+    notifyStudy,
+    lat,
+    lng,
+    method,
+    madhab,
+    hijriOffset,
+    wrapUpMinutes,
+  ]);
+
   // Live 1-second tick for real-time prayer countdown + Pomodoro + midnight auto-reset (Bug #2)
   useEffect(() => {
     const interval = setInterval(() => {
@@ -483,6 +519,12 @@ function StudentApp() {
         }
         const nextDhikr = popNextDhikr('break');
         triggerReward(XP_REWARDS.focusSession, 'ফোকাস সেশন সম্পন্ন!');
+        if (st.notificationsEnabled && st.notifyStudy) {
+          fireWebNotificationIfAllowed(
+            '⏱ ফোকাস সেশন সম্পন্ন! (+12 XP)',
+            'মাশাআল্লাহ! ৫ মিনিট জিকির বিরতি নিন।'
+          );
+        }
         setActiveDhikrModal({
           item: nextDhikr,
           badge: 'ফোকাস সম্পন্ন • ৫ মিনিট জিকির বিরতি',

@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { Check, Crown, Download, Globe, Lock, Smartphone, X } from 'lucide-react';
+import { Bell, Check, Crown, Download, Globe, Lock, Smartphone, X } from 'lucide-react';
+import {
+  cancelAllScheduledReminders,
+  requestNotificationPermission,
+  scheduleDawamNotifications,
+  sendTestNotification,
+} from '../services/notificationService';
 import {
   CITY_PRESETS,
   SALAH_BLOCKS_META,
@@ -554,7 +560,7 @@ export const DownloadApkModal: React.FC<{ onClose: () => void }> = ({ onClose })
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="animate-modal-in w-full max-w-md rounded-2xl app-card p-6 space-y-4 shadow-2xl">
+      <div className="animate-modal-in w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl app-card p-6 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <img
@@ -631,12 +637,46 @@ export const SettingsModal: React.FC<{
 }> = ({ onClose, onShowToast }) => {
   const {
     city,
+    lat,
+    lng,
     method,
     madhab,
     hijriOffset,
     wrapUpMinutes,
+    notificationsEnabled,
+    notifySalah,
+    notifyDhikr,
+    notifyStudy,
     updateSettings,
   } = useDawamStore();
+
+  const handleToggleMasterNotif = async () => {
+    if (!notificationsEnabled) {
+      const perm = await requestNotificationPermission();
+      if (!perm.granted) {
+        onShowToast(perm.messageBn);
+        return;
+      }
+      updateSettings({ notificationsEnabled: true });
+      await scheduleDawamNotifications({
+        enabled: true,
+        notifySalah,
+        notifyDhikr,
+        notifyStudy,
+        lat,
+        lng,
+        method,
+        madhab,
+        hijriOffset,
+        wrapUpMinutes,
+      });
+      onShowToast(perm.messageBn);
+    } else {
+      updateSettings({ notificationsEnabled: false });
+      await cancelAllScheduledReminders();
+      onShowToast('ফোন নোটিফিকেশন বন্ধ করা হয়েছে।');
+    }
+  };
 
   const handleCityChange = (cityName: string) => {
     const preset = CITY_PRESETS.find((c) => c.name === cityName);
@@ -650,7 +690,7 @@ export const SettingsModal: React.FC<{
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="animate-modal-in w-full max-w-md rounded-2xl app-card p-6 space-y-4 shadow-2xl">
+      <div className="animate-modal-in w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl app-card p-6 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <h3 className="font-bn text-lg font-bold text-[var(--text-primary)]">
             নামাজের সময় ও অ্যাপ সেটিংস
@@ -738,6 +778,76 @@ export const SettingsModal: React.FC<{
                 <option value={1} className="bg-[var(--bg-card)]">+১ দিন</option>
               </select>
             </div>
+          </div>
+          {/* Real Phone & Browser Notification Settings */}
+          <div className="p-3.5 rounded-xl app-subtle space-y-3 border border-[var(--border-card)]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Bell className="w-4 h-4 text-[var(--brand-emerald)] shrink-0" />
+                <div>
+                  <p className="font-bn text-xs font-bold text-[var(--text-primary)]">
+                    ফোন নোটিফিকেশন (অ্যাপের বাইরেও)
+                  </p>
+                  <p className="font-bn text-[10px] text-[var(--text-muted)]">
+                    অ্যাপ বন্ধ থাকলেও নামাজ, পড়া ও জিকিরের অ্যালার্ট পাবেন
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleToggleMasterNotif()}
+                className={`px-3 py-1.5 rounded-lg font-bn text-[11px] font-bold transition cursor-pointer shrink-0 ${
+                  notificationsEnabled
+                    ? 'bg-[var(--brand-emerald)] text-white'
+                    : 'bg-black/10 dark:bg-white/10 text-[var(--text-secondary)]'
+                }`}
+              >
+                {notificationsEnabled ? 'চালু ✓' : 'চালু করুন'}
+              </button>
+            </div>
+
+            {notificationsEnabled && (
+              <div className="space-y-2 pt-2 border-t border-[var(--border-card)]">
+                <label className="flex items-center justify-between text-xs font-bn text-[var(--text-secondary)] cursor-pointer">
+                  <span>🕌 ৫ ওয়াক্ত নামাজ ও র‍্যাপ-আপ অ্যালার্ট</span>
+                  <input
+                    type="checkbox"
+                    checked={notifySalah}
+                    onChange={(e) => updateSettings({ notifySalah: e.target.checked })}
+                    className="accent-[var(--brand-emerald)]"
+                  />
+                </label>
+                <label className="flex items-center justify-between text-xs font-bn text-[var(--text-secondary)] cursor-pointer">
+                  <span>📿 সকাল ও সন্ধ্যার জিকির রিমাইন্ডার</span>
+                  <input
+                    type="checkbox"
+                    checked={notifyDhikr}
+                    onChange={(e) => updateSettings({ notifyDhikr: e.target.checked })}
+                    className="accent-[var(--brand-emerald)]"
+                  />
+                </label>
+                <label className="flex items-center justify-between text-xs font-bn text-[var(--text-secondary)] cursor-pointer">
+                  <span>⏱ ফোকাস সেশন ও রাতের মুহাসাবা অ্যালার্ট</span>
+                  <input
+                    type="checkbox"
+                    checked={notifyStudy}
+                    onChange={(e) => updateSettings({ notifyStudy: e.target.checked })}
+                    className="accent-[var(--brand-emerald)]"
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const res = await sendTestNotification();
+                    onShowToast(res.messageBn);
+                  }}
+                  className="w-full py-1.5 rounded-lg font-bn text-[11px] font-bold bg-[var(--brand-gold-soft)] text-[var(--brand-gold)] hover:opacity-90 transition cursor-pointer"
+                >
+                  টেস্ট নোটিফিকেশন পাঠিয়ে চেক করুন
+                </button>
+              </div>
+            )}
           </div>
         </div>
 

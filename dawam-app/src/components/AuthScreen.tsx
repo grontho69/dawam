@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { Lock, LogIn, ShieldCheck, Smartphone, UserPlus } from 'lucide-react';
+import { Lock, LogIn, UserPlus } from 'lucide-react';
 import {
   ServerUserSession,
   signInWithEmail,
   signInWithGoogle,
   signUpWithEmail,
 } from '../services/authService';
-import { getDeviceLabel } from '../services/deviceLock';
 
 interface Props {
   onAuthSuccess: (session: ServerUserSession) => Promise<void>;
@@ -43,8 +42,6 @@ export const AuthScreen: React.FC<Props> = ({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
-
-  const deviceLabel = getDeviceLabel();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,16 +122,6 @@ export const AuthScreen: React.FC<Props> = ({
             </h2>
             <p className="font-bn text-xs text-emerald-100/90 leading-relaxed">
               সিলেবাসের ছবি, PDF লেকচার শিট, ফোকাস পমোডোরো ও দৈনিক ইবাদত ট্র্যাকার—সব এক জায়গায়।
-            </p>
-          </div>
-
-          <div className="relative z-10 p-3 rounded-2xl bg-black/25 border border-white/15 space-y-1">
-            <div className="flex items-center gap-1.5 text-amber-300 text-xs font-bn font-bold">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>সিঙ্গেল-ডিভাইস অ্যাকাউন্ট সুরক্ষা</span>
-            </div>
-            <p className="font-bn text-[11px] text-emerald-100/85 leading-relaxed">
-              একই সময়ে শুধু ১টি ডিভাইসে লগইন করা যাবে। অন্য ডিভাইস থেকে কেউ আপনার অ্যাকাউন্ট ব্যবহার করতে পারবে না।
             </p>
           </div>
         </div>
@@ -244,7 +231,7 @@ export const AuthScreen: React.FC<Props> = ({
               {loading
                 ? 'যাচাই করা হচ্ছে...'
                 : mode === 'login'
-                ? 'এই ডিভাইসে লগইন করুন'
+                ? 'লগইন করুন'
                 : 'অ্যাকাউন্ট তৈরি করুন'}
             </button>
           </form>
@@ -265,13 +252,8 @@ export const AuthScreen: React.FC<Props> = ({
             Continue with Google
           </button>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[var(--text-muted)]">
-            <span className="inline-flex items-center gap-1">
-              <Smartphone className="w-3.5 h-3.5 text-[var(--brand-emerald)]" />
-              <span>ডিভাইস: {deviceLabel}</span>
-            </span>
-
-            {onContinueGuest && (
+          {onContinueGuest && (
+            <div className="flex items-center justify-end pt-1 text-[11px] text-[var(--text-muted)]">
               <button
                 type="button"
                 onClick={onContinueGuest}
@@ -279,8 +261,8 @@ export const AuthScreen: React.FC<Props> = ({
               >
                 অফলাইন গেস্ট হিসেবে ব্যবহার করুন →
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

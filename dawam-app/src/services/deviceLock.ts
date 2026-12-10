@@ -133,8 +133,9 @@ export async function claimSingleDeviceLock(): Promise<DeviceClaimResult> {
       clearStoredSessionToken();
       return {
         allowed: false,
-        lockedDevice: result.locked_device || 'অন্য একটি ডিভাইস',
-        error: `এই অ্যাকাউন্টটি ইতিমধ্যে "${result.locked_device || 'অন্য একটি ডিভাইস'}"-এ লগইন করা আছে। নতুন ডিভাইসে লগইন করতে আগে আগের ডিভাইস থেকে লগআউট করুন (অথবা অ্যাডমিনের মাধ্যমে ডিভাইস রিসেট করুন)।`,
+        lockedDevice: result.locked_device || 'অন্য নেটওয়ার্ক',
+        error:
+          'এই অ্যাকাউন্টটি বর্তমানে অন্য নেটওয়ার্কে লগইন করা আছে। সেখান থেকে লগআউট করে পুনরায় চেষ্টা করুন।',
       };
     }
 
