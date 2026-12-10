@@ -24,6 +24,7 @@ interface Props {
   onAuthSuccess: (session: ServerUserSession) => Promise<void>;
   onRefreshAccount: () => Promise<void>;
   onLogout: () => Promise<void>;
+  onOpenDownloadApk?: () => void;
 }
 
 function getPlanBadgeLabel(tier: PlanTier): string {
@@ -55,11 +56,13 @@ export const ProfileView: React.FC<Props> = ({
   onOpenAuthScreen,
   onRefreshAccount,
   onLogout,
+  onOpenDownloadApk,
 }) => {
   const {
     profile,
     updateProfile,
     paymentRequests,
+    announcement,
     materials,
     tasks,
     focus,
@@ -372,6 +375,31 @@ export const ProfileView: React.FC<Props> = ({
               </div>
             )}
           </div>
+
+          {onOpenDownloadApk && (
+            <div className="app-card rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[var(--brand-emerald-soft)] text-[var(--brand-emerald)] flex items-center justify-center shrink-0">
+                  <Smartphone className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bn text-xs font-bold text-[var(--text-primary)]">
+                    Dawam Android অ্যাপ (v{announcement.apkVersion})
+                  </p>
+                  <p className="font-bn text-[10px] text-[var(--text-muted)]">
+                    অফলাইন নামাজ, নোটিফিকেশন ও PDF রিডার
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenDownloadApk}
+                className="px-3.5 py-2 rounded-xl font-bn text-xs font-bold bg-[var(--brand-emerald)] text-white shrink-0 cursor-pointer hover:opacity-95 transition"
+              >
+                APK ডাউনলোড
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

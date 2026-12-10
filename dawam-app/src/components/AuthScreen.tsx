@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, LogIn, UserPlus } from 'lucide-react';
+import { Lock, LogIn, Smartphone, UserPlus } from 'lucide-react';
 import {
   ServerUserSession,
   signInWithEmail,
@@ -10,6 +10,7 @@ import {
 interface Props {
   onAuthSuccess: (session: ServerUserSession) => Promise<void>;
   onContinueGuest?: () => void;
+  onOpenDownloadApk?: () => void;
   onShowToast: (msg: string) => void;
 }
 
@@ -33,6 +34,7 @@ function localizeAuthError(raw: string): string {
 export const AuthScreen: React.FC<Props> = ({
   onAuthSuccess,
   onContinueGuest,
+  onOpenDownloadApk,
   onShowToast,
 }) => {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
@@ -252,15 +254,29 @@ export const AuthScreen: React.FC<Props> = ({
             Continue with Google
           </button>
 
-          {onContinueGuest && (
-            <div className="flex items-center justify-end pt-1 text-[11px] text-[var(--text-muted)]">
-              <button
-                type="button"
-                onClick={onContinueGuest}
-                className="font-bn font-semibold text-[var(--brand-emerald)] hover:underline cursor-pointer"
-              >
-                অফলাইন গেস্ট হিসেবে ব্যবহার করুন →
-              </button>
+          {(onContinueGuest || onOpenDownloadApk) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[var(--text-muted)]">
+              {onOpenDownloadApk ? (
+                <button
+                  type="button"
+                  onClick={onOpenDownloadApk}
+                  className="inline-flex items-center gap-1 font-bn font-semibold text-[var(--brand-emerald)] hover:underline cursor-pointer"
+                >
+                  <Smartphone className="w-3.5 h-3.5" />
+                  <span>Android APK ডাউনলোড</span>
+                </button>
+              ) : (
+                <span />
+              )}
+              {onContinueGuest && (
+                <button
+                  type="button"
+                  onClick={onContinueGuest}
+                  className="font-bn font-semibold text-[var(--brand-emerald)] hover:underline cursor-pointer"
+                >
+                  অফলাইন গেস্ট হিসেবে ব্যবহার করুন →
+                </button>
+              )}
             </div>
           )}
         </div>

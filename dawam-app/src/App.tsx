@@ -42,6 +42,7 @@ import {
 } from './services/gamification';
 import {
   fireWebNotificationIfAllowed,
+  isNativeAndroidOrIos,
   scheduleDawamNotifications,
 } from './services/notificationService';
 import { computeLivePrayerSchedule, SalahBlockId } from './services/prayerEngine';
@@ -568,8 +569,10 @@ function StudentApp() {
             setGuestBypass(true);
             setShowAuthScreen(false);
           }}
+          onOpenDownloadApk={!isNativeAndroidOrIos() ? () => setShowDownloadApk(true) : undefined}
           onShowToast={showToast}
         />
+        {showDownloadApk && <DownloadApkModal onClose={() => setShowDownloadApk(false)} />}
         {toastMsg && (
           <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[var(--brand-emerald)] text-white font-bn text-xs sm:text-sm font-semibold shadow-xl">
             {toastMsg}
@@ -760,6 +763,15 @@ function StudentApp() {
               </button>
             )}
 
+            {!isNativeAndroidOrIos() && (
+              <button
+                onClick={() => setShowDownloadApk(true)}
+                title="Android APK ডাউনলোড"
+                className="md:hidden p-2 rounded-xl text-[var(--brand-emerald)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+              >
+                <Smartphone className="w-4 h-4" />
+              </button>
+            )}
             <button
               onClick={() => setActiveTab('leaderboard')}
               title="দৈনিক লিডারবোর্ড"
@@ -874,6 +886,7 @@ function StudentApp() {
                   onAuthSuccess={applyAuthenticatedSession}
                   onRefreshAccount={refreshLiveStudentSession}
                   onLogout={handleLogout}
+                  onOpenDownloadApk={!isNativeAndroidOrIos() ? () => setShowDownloadApk(true) : undefined}
                 />
               )}
             </Suspense>
