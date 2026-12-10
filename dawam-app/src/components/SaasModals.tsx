@@ -178,8 +178,10 @@ export const PricingModal: React.FC<{
   const [waqfReason, setWaqfReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const paymentNumber =
-    (import.meta.env.VITE_PAYMENT_NUMBER as string) || '01XXXXXXXXX';
+  const bkashNumber = '01748913487';
+  const nagadNumber = '01301563161';
+  const activePaymentNumber = payMethod === 'bkash' ? bkashNumber : nagadNumber;
+  const activeMethodLabel = payMethod === 'bkash' ? 'bKash' : 'Nagad';
 
   const isYearly = billingCycle === 'yearly';
   const amountBdt = isYearly ? 899 : 99;
@@ -451,15 +453,32 @@ export const PricingModal: React.FC<{
 
         {checkoutStep === 'bkash' && (
           <form onSubmit={handleSubmitTrx} className="space-y-3.5">
-            <div className="p-4 rounded-2xl app-subtle space-y-1.5">
+            <div className="p-4 rounded-2xl app-subtle space-y-2">
               <p className="font-bn text-xs font-bold text-[var(--brand-emerald)]">
                 নির্বাচিত প্ল্যান: Dawam Pro ({isYearly ? 'বাৎসরিক — ১২ মাস' : 'মাসিক — ১ মাস'}) • প্রদেয়: ৳{amountBdt}
               </p>
-              <p className="font-mono-num text-sm font-bold text-[var(--text-primary)]">
-                bKash / Nagad (Send Money): {paymentNumber}
-              </p>
+              <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-card)]">
+                <div>
+                  <p className="font-bn text-[11px] text-[var(--text-muted)]">
+                    {activeMethodLabel} Personal (Send Money)
+                  </p>
+                  <p className="font-mono-num text-base font-extrabold text-[var(--text-primary)] tracking-wide">
+                    {activePaymentNumber}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(activePaymentNumber).catch(() => {});
+                    onShowToast(`${activeMethodLabel} নম্বর (${activePaymentNumber}) কপি হয়েছে!`);
+                  }}
+                  className="px-3 py-1.5 rounded-lg font-bn text-xs font-bold bg-[var(--brand-emerald-soft)] text-[var(--brand-emerald)] hover:opacity-90 cursor-pointer shrink-0"
+                >
+                  কপি করুন
+                </button>
+              </div>
               <p className="font-bn text-[11px] text-[var(--text-muted)]">
-                টাকা পাঠানোর পর নিচে আপনার নম্বর ও Transaction ID (TrxID) সাবমিট করুন।
+                উপরের <strong>{activeMethodLabel} Personal</strong> নম্বরে ৳{amountBdt} Send Money করার পর নিচে আপনার নম্বর ও Transaction ID (TrxID) সাবমিট করুন।
               </p>
             </div>
 

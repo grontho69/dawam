@@ -102,17 +102,61 @@ export function formatCountdownHMS(totalSeconds: number): string {
   return `${String(hrs).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
 }
 
+const HIJRI_MONTHS_EN = [
+  'Muharram',
+  'Safar',
+  'Rabi al-Awwal',
+  'Rabi al-Thani',
+  'Jumada al-Ula',
+  'Jumada al-Akhirah',
+  'Rajab',
+  'Shaban',
+  'Ramadan',
+  'Shawwal',
+  'Dhu al-Qidah',
+  'Dhu al-Hijjah',
+];
+
+/**
+ * Pure mathematical Gregorian -> Hijri (Kuwaiti algorithm).
+ * Avoids Android WebView ICU quirks where Intl Islamic calendars print "July ... BC".
+ */
 export function getHijriDateString(now: Date, offsetDays = 0): string {
-  try {
-    const adjusted = new Date(now.getTime() + offsetDays * 86400000);
-    return new Intl.DateTimeFormat('en-TN-u-ca-islamic-umalqura', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(adjusted);
-  } catch {
-    return '19 Jumada II 1448 AH';
-  }
+  const adjusted = new Date(now.getTime() + offsetDays * 86400000);
+  const day = adjusted.getDate();
+  const month = adjusted.getMonth() + 1;
+  const year = adjusted.getFullYear();
+
+  const a = Math.floor((14 - month) / 12);
+  const y = year + 4800 - a;
+  const m = month + 12 * a - 3;
+  const jd =
+    day +
+    Math.floor((153 * m + 2) / 5) +
+    365 * y +
+    Math.floor(y / 4) -
+    Math.floor(y / 100) +
+    Math.floor(y / 400) -
+    32045;
+
+  let l = jd - 1948440 + 10632;
+  const n = Math.floor((l - 1) / 10631);
+  l = l - 10631 * n + 354;
+  const j =
+    Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
+    Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+  l =
+    l -
+    Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
+    Math.floor(j / 16) * Math.floor((15238 * j) / 43) +
+    29;
+
+  const hMonth = Math.floor((24 * l) / 709);
+  const hDay = l - Math.floor((709 * hMonth) / 24);
+  const hYear = 30 * n + j - 30;
+  const monthName = HIJRI_MONTHS_EN[Math.max(0, Math.min(11, hMonth - 1))] ?? 'Rajab';
+
+  return `${hDay} ${monthName} ${hYear} AH`;
 }
 
 export function computeLivePrayerSchedule(
