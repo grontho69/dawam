@@ -67,6 +67,9 @@ import {
 const AdminPortal = lazy(() =>
   import('./admin/AdminPortal').then((m) => ({ default: m.AdminPortal }))
 );
+const LandingPage = lazy(() =>
+  import('./components/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
 const PlannerView = lazy(() =>
   import('./components/PlannerView').then((m) => ({ default: m.PlannerView }))
 );
@@ -240,6 +243,9 @@ function StudentApp() {
   );
   const [showAuthScreen, setShowAuthScreen] = useState<boolean>(
     () => window.location.pathname.startsWith('/login') || window.location.pathname.startsWith('/signup')
+  );
+  const [showLandingOverride, setShowLandingOverride] = useState<boolean>(
+    () => window.location.pathname.startsWith('/about') || window.location.pathname.startsWith('/home')
   );
 
   const [now, setNow] = useState<Date>(() => new Date());
@@ -556,7 +562,50 @@ function StudentApp() {
     );
   }
 
-  // Show Dedicated Login / SignUp Screen first if not logged in & not in guest mode
+  // On Web (not inside native Android APK), show the professional Landing Page first
+  // for new unauthenticated visitors — with 1-click Web App, Login & APK Download!
+  const shouldShowLanding =
+    showLandingOverride ||
+    (!isNativeAndroidOrIos() &&
+      !profile.isAuthenticated &&
+      !guestBypass &&
+      !showAuthScreen);
+
+  if (shouldShowLanding) {
+    return (
+      <>
+        <Suspense fallback={<ViewLoader />}>
+          <LandingPage
+            isLoggedIn={profile.isAuthenticated}
+            onOpenAuth={() => {
+              setShowLandingOverride(false);
+              setShowAuthScreen(true);
+            }}
+            onContinueGuest={() => {
+              setShowLandingOverride(false);
+              if (window.location.pathname !== '/') {
+                window.history.replaceState({}, '', '/');
+              }
+              if (!profile.isAuthenticated) {
+                sessionStorage.setItem('dawam_guest_mode_active', '1');
+                setGuestBypass(true);
+              }
+              setShowAuthScreen(false);
+            }}
+            onOpenDownloadModal={() => setShowDownloadApk(true)}
+          />
+        </Suspense>
+        {showDownloadApk && <DownloadApkModal onClose={() => setShowDownloadApk(false)} />}
+        {toastMsg && (
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[var(--brand-emerald)] text-white font-bn text-xs sm:text-sm font-semibold shadow-xl">
+            {toastMsg}
+          </div>
+        )}
+      </>
+    );
+  }
+
+  // Show Dedicated Login / SignUp Screen when requested or inside Native APK when not logged in
   const shouldShowAuthGate = showAuthScreen || (!profile.isAuthenticated && !guestBypass);
 
   if (shouldShowAuthGate) {
@@ -609,7 +658,12 @@ function StudentApp() {
       {/* ================= DESKTOP CLEAN SIDEBAR (STUDENT ONLY) ================= */}
       <aside className="hidden md:flex md:flex-col md:w-64 shrink-0 sticky top-0 h-screen bg-[var(--bg-card)] border-r border-[var(--border-card)] p-4 justify-between">
         <div className="space-y-5">
-          <div className="flex items-center gap-3 px-1">
+          <button
+            type="button"
+            onClick={() => setShowLandingOverride(true)}
+            title="Dawam ল্যান্ডিং পেজ দেখুন"
+            className="flex items-center gap-3 px-1 text-left hover:opacity-90 transition cursor-pointer"
+          >
             <img
               src="/dawam-logo.jpg"
               alt="Dawam Logo"
@@ -628,7 +682,7 @@ function StudentApp() {
               </div>
               <p className="font-bn text-xs text-[var(--text-muted)]">দাওয়াম • স্টাডি ও ইবাদত</p>
             </div>
-          </div>
+          </button>
 
           <nav className="space-y-1">
             {STUDENT_NAV_ITEMS.map((item) => {
@@ -711,7 +765,12 @@ function StudentApp() {
       {/* ================= MAIN CONTENT AREA ================= */}
       <div className="flex-1 flex flex-col min-w-0">
         <header className="sticky top-0 z-20 bg-[var(--bg-card)]/95 backdrop-blur-sm border-b border-[var(--border-card)] px-4 sm:px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 md:hidden">
+          <button
+            type="button"
+            onClick={() => setShowLandingOverride(true)}
+            title="Dawam ল্যান্ডিং পেজ দেখুন"
+            className="flex items-center gap-2.5 md:hidden text-left cursor-pointer"
+          >
             <img
               src="/dawam-logo.jpg"
               alt="Dawam Logo"
@@ -725,7 +784,7 @@ function StudentApp() {
                 দাওয়াম
               </span>
             </div>
-          </div>
+          </button>
 
           <div className="hidden md:flex items-center gap-2 text-xs text-[var(--text-secondary)]">
             <span className="font-bn font-bold text-[var(--brand-emerald)]">

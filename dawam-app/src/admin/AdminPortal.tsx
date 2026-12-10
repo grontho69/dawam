@@ -30,6 +30,7 @@ import {
 import { adminResetUserDeviceLock } from '../services/deviceLock';
 import {
   adminDeleteDhikrInCloud,
+  adminDeleteUserInCloud,
   adminFetchLiveDashboard,
   adminInsertDhikrInCloud,
   adminPublishAnnouncementInCloud,
@@ -877,32 +878,63 @@ export const AdminPortal: React.FC<{ onBackToApp: () => void }> = ({ onBackToApp
                         </td>
                         <td className="py-3 pr-4 font-mono-num text-[#8CA39A]">{u.joinedAt}</td>
                         <td className="py-3">
-                          <select
-                            value={u.planTier}
-                            onChange={async (e) => {
-                              const nextPlan = e.target.value as PlanTier;
-                              if (isSupabaseConfigured) {
-                                const res = await adminUpdateUserPlanInCloud(u.id, nextPlan);
-                                if (!res.ok && res.error) {
-                                  notify(`Cloud Error: ${res.error}`);
-                                  return;
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={u.planTier}
+                              onChange={async (e) => {
+                                const nextPlan = e.target.value as PlanTier;
+                                if (isSupabaseConfigured) {
+                                  const res = await adminUpdateUserPlanInCloud(u.id, nextPlan);
+                                  if (!res.ok && res.error) {
+                                    notify(`Cloud Error: ${res.error}`);
+                                    return;
+                                  }
+                                  refreshCloudDashboard();
                                 }
-                                refreshCloudDashboard();
-                              }
-                              adminUpdateUserPlan(u.id, nextPlan);
-                              notify(
-                                `Updated ${u.fullName} to ${nextPlan}`,
-                                'Changed User Plan',
-                                `${u.email} → ${nextPlan}`
-                              );
-                            }}
-                            className="rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-[#0D1412] border border-[#273832] text-white"
-                          >
-                            <option value="free">Free</option>
-                            <option value="pro_monthly">Pro Monthly (৳99)</option>
-                            <option value="pro_yearly">Pro Yearly</option>
-                            <option value="waqf_grant">Waqf Grant</option>
-                          </select>
+                                adminUpdateUserPlan(u.id, nextPlan);
+                                notify(
+                                  `Updated ${u.fullName} to ${nextPlan}`,
+                                  'Changed User Plan',
+                                  `${u.email} → ${nextPlan}`
+                                );
+                              }}
+                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-[#0D1412] border border-[#273832] text-white"
+                            >
+                              <option value="free">Free</option>
+                              <option value="pro_monthly">Pro Monthly (৳99)</option>
+                              <option value="pro_yearly">Pro Yearly</option>
+                              <option value="waqf_grant">Waqf Grant</option>
+                            </select>
+
+                            {u.role !== 'admin' && (
+                              <button
+                                type="button"
+                                title="Delete User Permanently"
+                                onClick={async () => {
+                                  const confirmed = window.confirm(
+                                    `আপনি কি নিশ্চিত যে "${u.fullName}" (${u.email}) অ্যাকাউন্টটি স্থায়ীভাবে ডিলিট করতে চান?\n\nএই ইউজারের সব টাস্ক, সিলেবাস, নামাজ লগ ও প্রোফাইল মুছে যাবে।`
+                                  );
+                                  if (!confirmed) return;
+                                  if (isSupabaseConfigured) {
+                                    const res = await adminDeleteUserInCloud(u.id);
+                                    if (!res.ok) {
+                                      notify(`Delete failed: ${res.error ?? 'Unknown error'}`);
+                                      return;
+                                    }
+                                    refreshCloudDashboard();
+                                  }
+                                  notify(
+                                    `Deleted user ${u.fullName}`,
+                                    'Deleted User',
+                                    u.email
+                                  );
+                                }}
+                                className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 transition cursor-pointer shrink-0"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}

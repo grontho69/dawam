@@ -745,3 +745,24 @@ export async function adminDeleteDhikrInCloud(id: string): Promise<{ ok: boolean
   const { error } = await adminSupabase.from('dhikr_bank').delete().eq('id', id);
   return error ? { ok: false, error: error.message } : { ok: true };
 }
+
+export async function adminDeleteUserInCloud(
+  targetUserId: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!isSupabaseConfigured || !adminSupabase) {
+    return { ok: false, error: 'Admin Supabase client not configured.' };
+  }
+  const { error } = await adminSupabase.rpc('admin_delete_user', {
+    p_target_user_id: targetUserId,
+  });
+  if (error) {
+    if (error.message.includes('admin_delete_user')) {
+      return {
+        ok: false,
+        error: 'Supabase SQL Editor-এ 006_admin_delete_user.sql রান করে নিন।',
+      };
+    }
+    return { ok: false, error: error.message };
+  }
+  return { ok: true };
+}
