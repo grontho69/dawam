@@ -18,8 +18,9 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
-        // Apply Android 15/16 safe-area padding so the WebView NEVER overlaps
-        // the top status bar/notch, bottom navigation/back bar, or keyboard.
+        // Apply Android 15/16 safe-area padding ONLY for system bars & display cutout
+        // (do NOT include ime() here — Android's adjustResize handles the keyboard directly
+        // so we never get a white double-padded gap above the keyboard!)
         View rootView = findViewById(android.R.id.content);
         if (rootView != null) {
             rootView.setBackgroundColor(Color.WHITE);
@@ -27,10 +28,9 @@ public class MainActivity extends BridgeActivity {
                 Insets bars = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars()
                         | WindowInsetsCompat.Type.displayCutout()
-                        | WindowInsetsCompat.Type.ime()
                 );
                 v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return WindowInsetsCompat.CONSUMED;
+                return windowInsets;
             });
             ViewCompat.requestApplyInsets(rootView);
         }

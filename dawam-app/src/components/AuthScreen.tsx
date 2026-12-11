@@ -89,7 +89,7 @@ export const AuthScreen: React.FC<Props> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex items-start md:items-center justify-center p-4 py-6 overflow-y-auto">
       <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-3xl overflow-hidden app-card shadow-xl">
         {/* Left Scenic Brand Panel */}
         <div className="md:col-span-5 relative text-white bg-[#0B6B53] p-6 sm:p-8 flex flex-col justify-between overflow-hidden min-h-[220px]">
